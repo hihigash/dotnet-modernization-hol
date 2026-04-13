@@ -1,0 +1,23 @@
+@{
+    ViewBag.Title = "エラー";
+}
+
+<div class="row">
+    <div class="col-md-8 col-md-offset-2">
+        <div class="panel panel-danger">
+            <div class="panel-heading">
+                <h3 class="panel-title">
+                    <span class="glyphicon glyphicon-exclamation-sign"></span>
+                    エラーが発生しました (コード: @ViewBag.StatusCode)
+                </h3>
+            </div>
+            <div class="panel-body">
+                <p>@ViewBag.ErrorMessage</p>
+                <hr />
+                <p>
+                    @Html.ActionLink("ダッシュボードに戻る", "Index", "Home", null, new { @class = "btn btn-primary" })
+                </p>
+            </div>
+        </div>
+    </div>
+</div>

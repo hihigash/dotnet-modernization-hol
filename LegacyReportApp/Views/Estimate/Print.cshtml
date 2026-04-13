@@ -1,0 +1,120 @@
+@model LegacyReportApp.Models.Estimate
+@{
+    ViewBag.Title = "見積書印刷";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="utf-8" />
+    <title>見積書 - @Model.EstimateNumber</title>
+    <style>
+        body { font-family: "Yu Gothic", "メイリオ", sans-serif; margin: 40px; font-size: 14px; }
+        .header { text-align: center; margin-bottom: 30px; }
+        .header h1 { font-size: 28px; border-bottom: 3px solid #333; padding-bottom: 10px; }
+        .info-table { width: 100%; margin-bottom: 20px; }
+        .info-table td { padding: 5px; vertical-align: top; }
+        .company-info { text-align: right; }
+        .detail-table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        .detail-table th, .detail-table td { border: 1px solid #333; padding: 8px; }
+        .detail-table th { background: #f0f0f0; }
+        .text-right { text-align: right; }
+        .total-row { background: #e8e8e8; font-weight: bold; }
+        .notes { border: 1px solid #ccc; padding: 15px; margin-top: 20px; }
+        .stamp-area { text-align: right; margin-top: 30px; }
+        .stamp-box { display: inline-block; border: 1px solid #333; width: 80px; height: 80px; margin-left: 10px; text-align: center; line-height: 80px; }
+        @@media print { body { margin: 0; } .no-print { display: none; } }
+    </style>
+</head>
+<body>
+    <div class="no-print" style="margin-bottom:20px">
+        <button onclick="window.print()">印刷</button>
+        <button onclick="window.close()">閉じる</button>
+    </div>
+
+    <div class="header">
+        <h1>見 積 書</h1>
+    </div>
+
+    <table class="info-table">
+        <tr>
+            <td style="width:50%">
+                <p style="font-size:18px; border-bottom:1px solid #333; padding-bottom:5px">
+                    <strong>@Model.Customer?.CompanyName 御中</strong>
+                </p>
+                @if (!string.IsNullOrEmpty(Model.Customer?.Department))
+                {
+                    <p>@Model.Customer.Department</p>
+                }
+                <p>@Model.Customer?.ContactName 様</p>
+            </td>
+            <td class="company-info">
+                <p><strong>@ViewBag.CompanyName</strong></p>
+                <p>見積番号: @Model.EstimateNumber</p>
+                <p>発行日: @Model.IssueDate.ToString("yyyy年M月d日")</p>
+                <p>有効期限: @Model.ExpiryDate.ToString("yyyy年M月d日")</p>
+            </td>
+        </tr>
+    </table>
+
+    <p><strong>件名:</strong> @Model.Subject</p>
+
+    <p style="font-size:20px; margin:20px 0">
+        合計金額: <strong>@AppHelper.FormatCurrency(Model.TotalAmount)</strong>（税込）
+    </p>
+
+    <table class="detail-table">
+        <thead>
+            <tr>
+                <th style="width:5%">No.</th>
+                <th>商品名</th>
+                <th style="width:12%" class="text-right">単価</th>
+                <th style="width:8%" class="text-right">数量</th>
+                <th style="width:15%" class="text-right">金額</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Details != null)
+            {
+                foreach (var d in Model.Details.OrderBy(x => x.SortOrder))
+                {
+                    <tr>
+                        <td>@d.SortOrder</td>
+                        <td>@d.ProductName</td>
+                        <td class="text-right">@AppHelper.FormatCurrency(d.UnitPrice)</td>
+                        <td class="text-right">@d.Quantity</td>
+                        <td class="text-right">@AppHelper.FormatCurrency(d.Amount)</td>
+                    </tr>
+                }
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="4" class="text-right">小計</td>
+                <td class="text-right">@AppHelper.FormatCurrency(Model.SubTotal)</td>
+            </tr>
+            <tr>
+                <td colspan="4" class="text-right">消費税</td>
+                <td class="text-right">@AppHelper.FormatCurrency(Model.TaxAmount)</td>
+            </tr>
+            <tr class="total-row">
+                <td colspan="4" class="text-right">合計金額</td>
+                <td class="text-right">@AppHelper.FormatCurrency(Model.TotalAmount)</td>
+            </tr>
+        </tfoot>
+    </table>
+
+    @if (!string.IsNullOrEmpty(Model.Notes))
+    {
+        <div class="notes">
+            <strong>備考:</strong><br />@Model.Notes
+        </div>
+    }
+
+    <div class="stamp-area">
+        <span class="stamp-box">承認</span>
+        <span class="stamp-box">確認</span>
+        <span class="stamp-box">作成</span>
+    </div>
+</body>
+</html>

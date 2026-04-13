@@ -1,0 +1,44 @@
+@model LegacyReportApp.Models.Product
+@{
+    ViewBag.Title = "商品詳細";
+}
+
+<h2><span class="glyphicon glyphicon-th-list"></span> 商品詳細</h2>
+
+<div class="panel panel-default">
+    <div class="panel-heading">
+        <h3 class="panel-title">@Model.ProductName (@Model.ProductCode)</h3>
+    </div>
+    <div class="panel-body">
+        <dl class="dl-horizontal">
+            <dt>@Html.DisplayNameFor(m => m.ProductCode)</dt>
+            <dd>@Html.DisplayFor(m => m.ProductCode)</dd>
+
+            <dt>@Html.DisplayNameFor(m => m.ProductName)</dt>
+            <dd>@Html.DisplayFor(m => m.ProductName)</dd>
+
+            <dt>@Html.DisplayNameFor(m => m.Description)</dt>
+            <dd>@Html.DisplayFor(m => m.Description)</dd>
+
+            <dt>@Html.DisplayNameFor(m => m.UnitPrice)</dt>
+            <dd>@AppHelper.FormatCurrency(Model.UnitPrice)</dd>
+
+            <dt>@Html.DisplayNameFor(m => m.TaxRate)</dt>
+            <dd>@Model.TaxRate.ToString("P0")</dd>
+
+            <dt>@Html.DisplayNameFor(m => m.Category)</dt>
+            <dd>@Html.DisplayFor(m => m.Category)</dd>
+
+            <dt>@Html.DisplayNameFor(m => m.IsActive)</dt>
+            <dd>@(Model.IsActive ? "有効" : "無効")</dd>
+
+            <dt>@Html.DisplayNameFor(m => m.CreatedAt)</dt>
+            <dd>@Html.DisplayFor(m => m.CreatedAt)</dd>
+        </dl>
+    </div>
+</div>
+
+<p>
+    @Html.ActionLink("編集", "Edit", new { id = Model.Id }, new { @class = "btn btn-primary" })
+    @Html.ActionLink("一覧に戻る", "Index", null, new { @class = "btn btn-default" })
+</p>

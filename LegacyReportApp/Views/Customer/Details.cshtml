@@ -1,0 +1,53 @@
+@model LegacyReportApp.Models.Customer
+@{
+    ViewBag.Title = "顧客詳細";
+}
+
+<h2><span class="glyphicon glyphicon-user"></span> 顧客詳細</h2>
+
+<div class="panel panel-default">
+    <div class="panel-heading">
+        <h3 class="panel-title">@Model.CompanyName (@Model.CustomerCode)</h3>
+    </div>
+    <div class="panel-body">
+        <dl class="dl-horizontal">
+            <dt>@Html.DisplayNameFor(m => m.CustomerCode)</dt>
+            <dd>@Html.DisplayFor(m => m.CustomerCode)</dd>
+
+            <dt>@Html.DisplayNameFor(m => m.CompanyName)</dt>
+            <dd>@Html.DisplayFor(m => m.CompanyName)</dd>
+
+            <dt>@Html.DisplayNameFor(m => m.Department)</dt>
+            <dd>@Html.DisplayFor(m => m.Department)</dd>
+
+            <dt>@Html.DisplayNameFor(m => m.ContactName)</dt>
+            <dd>@Html.DisplayFor(m => m.ContactName)</dd>
+
+            <dt>@Html.DisplayNameFor(m => m.Email)</dt>
+            <dd>@Html.DisplayFor(m => m.Email)</dd>
+
+            <dt>@Html.DisplayNameFor(m => m.Phone)</dt>
+            <dd>@Html.DisplayFor(m => m.Phone)</dd>
+
+            <dt>@Html.DisplayNameFor(m => m.PostalCode)</dt>
+            <dd>@Html.DisplayFor(m => m.PostalCode)</dd>
+
+            <dt>@Html.DisplayNameFor(m => m.Address)</dt>
+            <dd>@Html.DisplayFor(m => m.Address)</dd>
+
+            <dt>@Html.DisplayNameFor(m => m.IsActive)</dt>
+            <dd>@(Model.IsActive ? "有効" : "無効")</dd>
+
+            <dt>@Html.DisplayNameFor(m => m.CreatedAt)</dt>
+            <dd>@Html.DisplayFor(m => m.CreatedAt)</dd>
+
+            <dt>@Html.DisplayNameFor(m => m.CreatedBy)</dt>
+            <dd>@Html.DisplayFor(m => m.CreatedBy)</dd>
+        </dl>
+    </div>
+</div>
+
+<p>
+    @Html.ActionLink("編集", "Edit", new { id = Model.Id }, new { @class = "btn btn-primary" })
+    @Html.ActionLink("一覧に戻る", "Index", null, new { @class = "btn btn-default" })
+</p>

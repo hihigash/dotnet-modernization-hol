@@ -1,0 +1,151 @@
+@model LegacyReportApp.ViewModels.InvoiceViewModel
+@{
+    ViewBag.Title = "請求書作成";
+}
+
+<h2><span class="glyphicon glyphicon-plus"></span> 請求書作成</h2>
+
+@using (Html.BeginForm("Create", "Invoice", FormMethod.Post, new { @class = "form-horizontal" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+    <div class="panel panel-default">
+        <div class="panel-heading"><h4>基本情報</h4></div>
+        <div class="panel-body">
+            <div class="form-group">
+                @Html.LabelFor(m => m.CustomerId, new { @class = "col-md-2 control-label" })
+                <div class="col-md-6">
+                    @Html.DropDownListFor(m => m.CustomerId, ViewBag.Customers as SelectList, "-- 顧客を選択 --", new { @class = "form-control" })
+                    @Html.ValidationMessageFor(m => m.CustomerId, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="form-group">
+                @Html.LabelFor(m => m.Subject, new { @class = "col-md-2 control-label" })
+                <div class="col-md-8">
+                    @Html.EditorFor(m => m.Subject, new { htmlAttributes = new { @class = "form-control" } })
+                    @Html.ValidationMessageFor(m => m.Subject, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="form-group">
+                @Html.LabelFor(m => m.IssueDate, new { @class = "col-md-2 control-label" })
+                <div class="col-md-3">
+                    @Html.EditorFor(m => m.IssueDate, new { htmlAttributes = new { @class = "form-control", type = "date" } })
+                </div>
+            </div>
+            <div class="form-group">
+                @Html.LabelFor(m => m.DueDate, new { @class = "col-md-2 control-label" })
+                <div class="col-md-3">
+                    @Html.EditorFor(m => m.DueDate, new { htmlAttributes = new { @class = "form-control", type = "date" } })
+                </div>
+            </div>
+            <div class="form-group">
+                @Html.LabelFor(m => m.Notes, new { @class = "col-md-2 control-label" })
+                <div class="col-md-8">
+                    @Html.TextAreaFor(m => m.Notes, new { @class = "form-control", rows = 3 })
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel panel-default">
+        <div class="panel-heading">
+            <h4>明細 <button type="button" class="btn btn-sm btn-success pull-right" id="addDetailRow"><span class="glyphicon glyphicon-plus"></span> 行追加</button></h4>
+        </div>
+        <div class="panel-body">
+            <table class="table" id="detailsTable">
+                <thead>
+                    <tr>
+                        <th>商品</th>
+                        <th>数量</th>
+                        <th>単価</th>
+                        <th>税率</th>
+                        <th>金額</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="detail-row" data-index="0">
+                        <td>
+                            <select name="Details[0].ProductId" class="form-control product-select">
+                                <option value="">-- 選択 --</option>
+                                @foreach (var p in ViewBag.Products as SelectList)
+                                {
+                                    <option value="@p.Value">@p.Text</option>
+                                }
+                            </select>
+                        </td>
+                        <td><input name="Details[0].Quantity" type="number" value="1" min="1" class="form-control quantity-input" /></td>
+                        <td><input name="Details[0].UnitPrice" type="number" value="0" class="form-control price-input" /></td>
+                        <td><input name="Details[0].TaxRate" type="number" value="@ViewBag.DefaultTaxRate" step="0.01" class="form-control tax-input" /></td>
+                        <td class="amount-cell text-right">¥0</td>
+                        <td><button type="button" class="btn btn-xs btn-danger remove-row">削除</button></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <div class="col-md-offset-2 col-md-10">
+            <button type="submit" class="btn btn-primary"><span class="glyphicon glyphicon-floppy-disk"></span> 作成</button>
+            @Html.ActionLink("キャンセル", "Index", null, new { @class = "btn btn-default" })
+        </div>
+    </div>
+}
+
+@section scripts {
+    <script>
+        $(document).ready(function () {
+            var rowIndex = 1;
+
+            $('#addDetailRow').click(function () {
+                var newRow = $('.detail-row:first').clone();
+                newRow.attr('data-index', rowIndex);
+                newRow.find('select, input').each(function () {
+                    var name = $(this).attr('name');
+                    if (name) {
+                        $(this).attr('name', name.replace(/\[\d+\]/, '[' + rowIndex + ']'));
+                    }
+                    if ($(this).is('select')) $(this).val('');
+                    if ($(this).hasClass('quantity-input')) $(this).val(1);
+                    if ($(this).hasClass('price-input')) $(this).val(0);
+                });
+                newRow.find('.amount-cell').text('¥0');
+                $('#detailsTable tbody').append(newRow);
+                rowIndex++;
+            });
+
+            $(document).on('click', '.remove-row', function () {
+                if ($('.detail-row').length > 1) {
+                    $(this).closest('tr').remove();
+                }
+            });
+
+            $(document).on('change', '.product-select', function () {
+                var row = $(this).closest('tr');
+                var productId = $(this).val();
+                if (productId) {
+                    $.getJSON('@Url.Action("GetProductInfo", "Product")' + '?id=' + productId, function (data) {
+                        if (data.success) {
+                            row.find('.price-input').val(data.unitPrice);
+                            row.find('.tax-input').val(data.taxRate);
+                            calculateRowAmount(row);
+                        }
+                    });
+                }
+            });
+
+            $(document).on('change', '.quantity-input, .price-input, .tax-input', function () {
+                calculateRowAmount($(this).closest('tr'));
+            });
+
+            function calculateRowAmount(row) {
+                var qty = parseInt(row.find('.quantity-input').val()) || 0;
+                var price = parseFloat(row.find('.price-input').val()) || 0;
+                var amount = qty * price;
+                row.find('.amount-cell').text('¥' + amount.toLocaleString());
+            }
+        });
+    </script>
+}

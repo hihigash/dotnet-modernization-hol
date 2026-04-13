@@ -1,0 +1,133 @@
+@model LegacyReportApp.ViewModels.DashboardViewModel
+@{
+    ViewBag.Title = "ダッシュボード";
+}
+
+<h2><span class="glyphicon glyphicon-dashboard"></span> ダッシュボード</h2>
+
+<div class="row">
+    <div class="col-md-3">
+        <div class="panel panel-primary">
+            <div class="panel-heading"><h4>顧客数</h4></div>
+            <div class="panel-body text-center"><h2>@Model.TotalCustomers</h2></div>
+            <div class="panel-footer">@Html.ActionLink("顧客一覧へ →", "Index", "Customer")</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="panel panel-info">
+            <div class="panel-heading"><h4>商品数</h4></div>
+            <div class="panel-body text-center"><h2>@Model.TotalProducts</h2></div>
+            <div class="panel-footer">@Html.ActionLink("商品一覧へ →", "Index", "Product")</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="panel panel-success">
+            <div class="panel-heading"><h4>見積書</h4></div>
+            <div class="panel-body text-center"><h2>@Model.EstimateTotalCount</h2></div>
+            <div class="panel-footer">@Html.ActionLink("見積書一覧へ →", "Index", "Estimate")</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="panel panel-warning">
+            <div class="panel-heading"><h4>請求書</h4></div>
+            <div class="panel-body text-center"><h2>@Model.InvoiceTotalCount</h2></div>
+            <div class="panel-footer">@Html.ActionLink("請求書一覧へ →", "Index", "Invoice")</div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <h4>見積書ステータス</h4>
+            </div>
+            <div class="panel-body">
+                <table class="table table-condensed">
+                    <tr><td>下書き</td><td class="text-right"><span class="badge">@Model.EstimateDraftCount</span></td></tr>
+                    <tr><td>発行済</td><td class="text-right"><span class="badge badge-info">@Model.EstimateIssuedCount</span></td></tr>
+                    <tr><td>承認済</td><td class="text-right"><span class="badge badge-success">@Model.EstimateAcceptedCount</span></td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <h4>請求書ステータス</h4>
+            </div>
+            <div class="panel-body">
+                <table class="table table-condensed">
+                    <tr><td>発行済</td><td class="text-right">@AppHelper.FormatCurrency(Model.InvoiceIssuedAmount)</td><td class="text-right"><span class="badge">@Model.InvoiceIssuedCount</span></td></tr>
+                    <tr><td>入金済</td><td class="text-right">@AppHelper.FormatCurrency(Model.InvoicePaidAmount)</td><td class="text-right"><span class="badge badge-success">@Model.InvoicePaidCount</span></td></tr>
+                    <tr class="danger"><td>期限超過</td><td class="text-right"></td><td class="text-right"><span class="badge badge-danger">@Model.InvoiceOverdueCount</span></td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <h4>最近の見積書</h4>
+            </div>
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>見積番号</th>
+                        <th>顧客</th>
+                        <th>金額</th>
+                        <th>ステータス</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.RecentEstimates != null)
+                    {
+                        foreach (var est in Model.RecentEstimates)
+                        {
+                            <tr>
+                                <td>@Html.ActionLink(est.EstimateNumber, "Details", "Estimate", new { id = est.Id }, null)</td>
+                                <td>@est.Customer?.CompanyName</td>
+                                <td class="text-right">@AppHelper.FormatCurrency(est.TotalAmount)</td>
+                                <td>@EstimateStatus.ToJapanese(est.Status)</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <h4>最近の請求書</h4>
+            </div>
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>請求番号</th>
+                        <th>顧客</th>
+                        <th>金額</th>
+                        <th>ステータス</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.RecentInvoices != null)
+                    {
+                        foreach (var inv in Model.RecentInvoices)
+                        {
+                            <tr>
+                                <td>@Html.ActionLink(inv.InvoiceNumber, "Details", "Invoice", new { id = inv.Id }, null)</td>
+                                <td>@inv.Customer?.CompanyName</td>
+                                <td class="text-right">@AppHelper.FormatCurrency(inv.TotalAmount)</td>
+                                <td>@InvoiceStatus.ToJapanese(inv.Status)</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

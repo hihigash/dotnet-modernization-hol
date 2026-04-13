@@ -1,0 +1,65 @@
+@model LegacyReportApp.ViewModels.ProductViewModel
+@{
+    ViewBag.Title = "商品登録";
+}
+
+<h2><span class="glyphicon glyphicon-plus"></span> 商品登録</h2>
+
+@using (Html.BeginForm("Create", "Product", FormMethod.Post, new { @class = "form-horizontal" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+    <div class="panel panel-default">
+        <div class="panel-heading"><h4>商品情報</h4></div>
+        <div class="panel-body">
+            <div class="form-group">
+                @Html.LabelFor(m => m.ProductCode, new { @class = "col-md-2 control-label" })
+                <div class="col-md-4">
+                    @Html.EditorFor(m => m.ProductCode, new { htmlAttributes = new { @class = "form-control" } })
+                    @Html.ValidationMessageFor(m => m.ProductCode, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="form-group">
+                @Html.LabelFor(m => m.ProductName, new { @class = "col-md-2 control-label" })
+                <div class="col-md-8">
+                    @Html.EditorFor(m => m.ProductName, new { htmlAttributes = new { @class = "form-control" } })
+                    @Html.ValidationMessageFor(m => m.ProductName, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="form-group">
+                @Html.LabelFor(m => m.Description, new { @class = "col-md-2 control-label" })
+                <div class="col-md-8">
+                    @Html.TextAreaFor(m => m.Description, new { @class = "form-control", rows = 3 })
+                </div>
+            </div>
+            <div class="form-group">
+                @Html.LabelFor(m => m.UnitPrice, new { @class = "col-md-2 control-label" })
+                <div class="col-md-4">
+                    @Html.EditorFor(m => m.UnitPrice, new { htmlAttributes = new { @class = "form-control", type = "number" } })
+                    @Html.ValidationMessageFor(m => m.UnitPrice, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="form-group">
+                @Html.LabelFor(m => m.TaxRate, new { @class = "col-md-2 control-label" })
+                <div class="col-md-3">
+                    @Html.EditorFor(m => m.TaxRate, new { htmlAttributes = new { @class = "form-control" } })
+                    <span class="help-block">例: 0.10 (10%)</span>
+                </div>
+            </div>
+            <div class="form-group">
+                @Html.LabelFor(m => m.Category, new { @class = "col-md-2 control-label" })
+                <div class="col-md-4">
+                    @Html.EditorFor(m => m.Category, new { htmlAttributes = new { @class = "form-control" } })
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <div class="col-md-offset-2 col-md-10">
+            <button type="submit" class="btn btn-primary"><span class="glyphicon glyphicon-floppy-disk"></span> 登録</button>
+            @Html.ActionLink("キャンセル", "Index", null, new { @class = "btn btn-default" })
+        </div>
+    </div>
+}

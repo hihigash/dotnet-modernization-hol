@@ -1,0 +1,122 @@
+@model LegacyReportApp.Models.Estimate
+@{
+    ViewBag.Title = "見積書詳細";
+}
+
+<h2><span class="glyphicon glyphicon-file"></span> 見積書詳細</h2>
+
+<div class="panel panel-default">
+    <div class="panel-heading">
+        <h3 class="panel-title">
+            @Model.EstimateNumber
+            <span class="label @(Model.Status == "Draft" ? "label-default" : Model.Status == "Issued" ? "label-info" : Model.Status == "Accepted" ? "label-success" : Model.Status == "Rejected" ? "label-danger" : "label-warning")">
+                @EstimateStatus.ToJapanese(Model.Status)
+            </span>
+        </h3>
+    </div>
+    <div class="panel-body">
+        <div class="row">
+            <div class="col-md-6">
+                <dl class="dl-horizontal">
+                    <dt>見積番号</dt><dd>@Model.EstimateNumber</dd>
+                    <dt>顧客</dt><dd>@Model.Customer?.CompanyName</dd>
+                    <dt>件名</dt><dd>@Model.Subject</dd>
+                    <dt>発行日</dt><dd>@Model.IssueDate.ToString("yyyy/MM/dd")</dd>
+                    <dt>有効期限</dt><dd>@Model.ExpiryDate.ToString("yyyy/MM/dd")</dd>
+                </dl>
+            </div>
+            <div class="col-md-6">
+                <dl class="dl-horizontal">
+                    <dt>作成者</dt><dd>@Model.CreatedBy</dd>
+                    <dt>作成日時</dt><dd>@Model.CreatedAt.ToString("yyyy/MM/dd HH:mm")</dd>
+                    <dt>更新日時</dt><dd>@Model.UpdatedAt.ToString("yyyy/MM/dd HH:mm")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="panel panel-default">
+    <div class="panel-heading"><h4>明細</h4></div>
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>商品名</th>
+                <th class="text-right">単価</th>
+                <th class="text-right">数量</th>
+                <th class="text-right">金額</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Details != null)
+            {
+                foreach (var detail in Model.Details.OrderBy(d => d.SortOrder))
+                {
+                    <tr>
+                        <td>@detail.SortOrder</td>
+                        <td>@detail.ProductName</td>
+                        <td class="text-right">@AppHelper.FormatCurrency(detail.UnitPrice)</td>
+                        <td class="text-right">@detail.Quantity</td>
+                        <td class="text-right">@AppHelper.FormatCurrency(detail.Amount)</td>
+                    </tr>
+                }
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="4" class="text-right"><strong>小計</strong></td>
+                <td class="text-right"><strong>@AppHelper.FormatCurrency(Model.SubTotal)</strong></td>
+            </tr>
+            <tr>
+                <td colspan="4" class="text-right">消費税</td>
+                <td class="text-right">@AppHelper.FormatCurrency(Model.TaxAmount)</td>
+            </tr>
+            <tr class="active">
+                <td colspan="4" class="text-right"><strong>合計金額</strong></td>
+                <td class="text-right"><strong style="font-size:1.2em">@AppHelper.FormatCurrency(Model.TotalAmount)</strong></td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.Notes))
+{
+    <div class="panel panel-default">
+        <div class="panel-heading"><h4>備考</h4></div>
+        <div class="panel-body">@Model.Notes</div>
+    </div>
+}
+
+<div class="row">
+    <div class="col-md-6">
+        @Html.ActionLink("印刷プレビュー", "Print", new { id = Model.Id }, new { @class = "btn btn-info", target = "_blank" })
+        @Html.ActionLink("一覧に戻る", "Index", null, new { @class = "btn btn-default" })
+    </div>
+    <div class="col-md-6 text-right">
+        @if (Model.Status == EstimateStatus.Draft)
+        {
+            using (Html.BeginForm("UpdateStatus", "Estimate", new { id = Model.Id, status = EstimateStatus.Issued }, FormMethod.Post, new { style = "display:inline" }))
+            {
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-info">発行する</button>
+            }
+        }
+        @if (Model.Status == EstimateStatus.Issued)
+        {
+            using (Html.BeginForm("UpdateStatus", "Estimate", new { id = Model.Id, status = EstimateStatus.Accepted }, FormMethod.Post, new { style = "display:inline" }))
+            {
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-success">承認する</button>
+            }
+        }
+        @if (Model.Status == EstimateStatus.Accepted)
+        {
+            using (Html.BeginForm("CreateFromEstimate", "Invoice", new { estimateId = Model.Id }, FormMethod.Post, new { style = "display:inline" }))
+            {
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-warning" onclick="return confirm('この見積書から請求書を作成しますか？')">請求書を作成</button>
+            }
+        }
+    </div>
+</div>
