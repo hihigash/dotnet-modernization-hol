@@ -5,6 +5,7 @@ using System.Web.Mvc;
 using Microsoft.AspNet.Identity;
 using Microsoft.AspNet.Identity.Owin;
 using Microsoft.Owin.Security;
+using LegacyReportApp.Helpers;
 using LegacyReportApp.Models;
 using LegacyReportApp.ViewModels;
 using log4net;
@@ -113,7 +114,7 @@ namespace LegacyReportApp.Controllers
             var result = await UserManager.CreateAsync(user, model.Password);
             if (result.Succeeded)
             {
-                await UserManager.AddToRoleAsync(user.Id, "User");
+                await UserManager.AddToRoleAsync(user.Id, RoleNames.User);
                 await SignInManager.SignInAsync(user, isPersistent: false, rememberBrowser: false);
                 Logger.InfoFormat("新しいユーザーが登録されました: {0}", model.Email);
                 return RedirectToAction("Index", "Home");

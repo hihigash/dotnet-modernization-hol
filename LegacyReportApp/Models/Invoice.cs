@@ -44,17 +44,17 @@ namespace LegacyReportApp.Models
 
         [Display(Name = "小計")]
         [DisplayFormat(DataFormatString = "{0:N0}")]
-        [Column(TypeName = "decimal(18,2)")]
+        [Column(TypeName = "decimal")]
         public decimal SubTotal { get; set; }
 
         [Display(Name = "消費税額")]
         [DisplayFormat(DataFormatString = "{0:N0}")]
-        [Column(TypeName = "decimal(18,2)")]
+        [Column(TypeName = "decimal")]
         public decimal TaxAmount { get; set; }
 
         [Display(Name = "合計金額")]
         [DisplayFormat(DataFormatString = "{0:N0}")]
-        [Column(TypeName = "decimal(18,2)")]
+        [Column(TypeName = "decimal")]
         public decimal TotalAmount { get; set; }
 
         [StringLength(1000, ErrorMessage = "備考は1000文字以内で入力してください。")]

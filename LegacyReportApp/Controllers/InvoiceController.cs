@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.Web.Mvc;
 using LegacyReportApp.BLL;
@@ -44,6 +44,7 @@ namespace LegacyReportApp.Controllers
             }
 
             ViewBag.CompanyName = ConfigHelper.GetCompanyName();
+            ViewBag.AdminActionsHtml = AppHelper.RenderInvoiceAdminActions(invoice, Url).ToHtmlString();
             return View(invoice);
         }
 
@@ -82,7 +83,7 @@ namespace LegacyReportApp.Controllers
             catch (Exception ex)
             {
                 Logger.Error("請求書の作成でエラーが発生しました。", ex);
-                ModelState.AddModelError("", "請求書の作成に失敗しました。" + ex.Message);
+                ModelState.AddModelError("", AppHelper.GetUserFriendlyErrorMessage(ex, "請求書の作成に失敗しました。しばらくしてから再試行してください。"));
                 ViewBag.Customers = new SelectList(GetCustomerService().GetActiveCustomers(), "Id", "CompanyName", model.CustomerId);
                 ViewBag.Products = new SelectList(GetProductService().GetActiveProducts(), "Id", "ProductName");
                 ViewBag.DefaultTaxRate = ConfigHelper.GetDefaultTaxRate();
@@ -91,6 +92,7 @@ namespace LegacyReportApp.Controllers
         }
 
         // POST: Invoice/CreateFromEstimate/5
+        [AdminAuthorize]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult CreateFromEstimate(int estimateId)
@@ -104,7 +106,7 @@ namespace LegacyReportApp.Controllers
             catch (Exception ex)
             {
                 Logger.Error("見積書からの請求書作成でエラーが発生しました。", ex);
-                AppHelper.SetErrorMessage("請求書の作成に失敗しました: " + ex.Message);
+                AppHelper.SetErrorMessage(AppHelper.GetUserFriendlyErrorMessage(ex, "請求書の作成に失敗しました。しばらくしてから再試行してください。"));
                 return RedirectToAction("Details", "Estimate", new { id = estimateId });
             }
         }
@@ -126,6 +128,7 @@ namespace LegacyReportApp.Controllers
         }
 
         // POST: Invoice/UpdateStatus
+        [AdminAuthorize]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult UpdateStatus(int id, string status)

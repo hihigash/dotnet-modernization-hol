@@ -3,6 +3,7 @@ using System.Web;
 using System.Web.Mvc;
 using System.Web.Optimization;
 using System.Web.Routing;
+using LegacyReportApp.Helpers;
 using log4net;
 
 [assembly: log4net.Config.XmlConfigurator(Watch = true)]
@@ -45,7 +46,7 @@ namespace LegacyReportApp
             routeData.Values["controller"] = "Home";
             routeData.Values["action"] = "Error";
 
-            HttpContext.Current.Session["LastError"] = exception.Message;
+            HttpContext.Current.Session["LastError"] = AppHelper.GetStatusCodeErrorMessage(statusCode);
             HttpContext.Current.Session["ErrorStatusCode"] = statusCode;
 
             Response.StatusCode = statusCode;

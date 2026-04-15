@@ -1,7 +1,10 @@
-@model LegacyReportApp.Models.Invoice
+﻿@model LegacyReportApp.Models.Invoice
 @{
     ViewBag.Title = "請求書印刷";
     Layout = null;
+    var customerCompanyName = Model.Customer != null ? Model.Customer.CompanyName : string.Empty;
+    var customerDepartment = Model.Customer != null ? Model.Customer.Department : null;
+    var customerContactName = Model.Customer != null ? Model.Customer.ContactName : string.Empty;
 }
 <!DOCTYPE html>
 <html lang="ja">
@@ -39,13 +42,13 @@
         <tr>
             <td style="width:50%">
                 <p style="font-size:18px; border-bottom:1px solid #333; padding-bottom:5px">
-                    <strong>@Model.Customer?.CompanyName 御中</strong>
+                    <strong>@customerCompanyName 御中</strong>
                 </p>
-                @if (!string.IsNullOrEmpty(Model.Customer?.Department))
+                @if (!string.IsNullOrEmpty(customerDepartment))
                 {
-                    <p>@Model.Customer.Department</p>
+                    <p>@customerDepartment</p>
                 }
-                <p>@Model.Customer?.ContactName 様</p>
+                <p>@customerContactName 様</p>
             </td>
             <td class="company-info">
                 <p><strong>@ViewBag.CompanyName</strong></p>

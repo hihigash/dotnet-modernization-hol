@@ -73,8 +73,8 @@ namespace LegacyReportApp.Controllers
 
         public ActionResult Error()
         {
-            var errorMessage = Session["LastError"] as string ?? "予期しないエラーが発生しました。";
             var statusCode = Session["ErrorStatusCode"] as int? ?? 500;
+            var errorMessage = Session["LastError"] as string ?? AppHelper.GetStatusCodeErrorMessage(statusCode);
             ViewBag.ErrorMessage = errorMessage;
             ViewBag.StatusCode = statusCode;
             return View();

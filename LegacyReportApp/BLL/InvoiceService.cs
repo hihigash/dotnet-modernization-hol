@@ -51,10 +51,10 @@ namespace LegacyReportApp.BLL
         {
             var estimate = _estimateRepository.GetWithDetails(estimateId);
             if (estimate == null)
-                throw new InvalidOperationException("指定された見積書が見つかりません。");
+                throw new UserVisibleException("指定された見積書が見つかりません。");
 
             if (estimate.Status == EstimateStatus.Invoiced)
-                throw new InvalidOperationException("この見積書は既に請求済みです。");
+                throw new UserVisibleException("この見積書は既に請求済みです。");
 
             var paymentDays = ConfigHelper.GetAppSettingInt("InvoicePaymentDays", 30);
             var issueDate = DateTime.Today;
@@ -167,7 +167,7 @@ namespace LegacyReportApp.BLL
         {
             var invoice = _repository.GetById(id);
             if (invoice == null)
-                throw new InvalidOperationException("指定された請求書が見つかりません。");
+                throw new UserVisibleException("指定された請求書が見つかりません。");
 
             invoice.Status = status;
             invoice.UpdatedAt = DateTime.Now;

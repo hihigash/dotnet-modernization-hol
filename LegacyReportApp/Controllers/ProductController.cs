@@ -10,6 +10,7 @@ using PagedList;
 
 namespace LegacyReportApp.Controllers
 {
+    [AdminAuthorize]
     public class ProductController : Controller
     {
         private static readonly ILog Logger = LogManager.GetLogger(typeof(ProductController));
@@ -100,7 +101,7 @@ namespace LegacyReportApp.Controllers
             catch (Exception ex)
             {
                 Logger.Error("商品の作成でエラーが発生しました。", ex);
-                ModelState.AddModelError("", "商品の登録に失敗しました。" + ex.Message);
+                ModelState.AddModelError("", AppHelper.GetUserFriendlyErrorMessage(ex, "商品の登録に失敗しました。しばらくしてから再試行してください。"));
                 ViewBag.Categories = new SelectList(service.GetCategories());
                 return View(model);
             }
@@ -174,7 +175,7 @@ namespace LegacyReportApp.Controllers
             catch (Exception ex)
             {
                 Logger.Error("商品の更新でエラーが発生しました。", ex);
-                ModelState.AddModelError("", "商品の更新に失敗しました。" + ex.Message);
+                ModelState.AddModelError("", AppHelper.GetUserFriendlyErrorMessage(ex, "商品の更新に失敗しました。しばらくしてから再試行してください。"));
                 ViewBag.Categories = new SelectList(service.GetCategories());
                 return View(model);
             }
@@ -201,6 +202,8 @@ namespace LegacyReportApp.Controllers
         }
 
         // JSON API: 商品情報を取得（見積書・請求書作成画面で使用）
+        [OverrideAuthorization]
+        [Authorize]
         public JsonResult GetProductInfo(int id)
         {
             var service = GetService();

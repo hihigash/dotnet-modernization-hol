@@ -31,17 +31,17 @@ namespace LegacyReportApp.Models
         [Required]
         [Display(Name = "単価")]
         [DisplayFormat(DataFormatString = "{0:N0}")]
-        [Column(TypeName = "decimal(18,2)")]
+        [Column(TypeName = "decimal")]
         public decimal UnitPrice { get; set; }
 
         [Required]
         [Display(Name = "税率")]
-        [Column(TypeName = "decimal(5,2)")]
+        [Column(TypeName = "decimal")]
         public decimal TaxRate { get; set; }
 
         [Display(Name = "金額")]
         [DisplayFormat(DataFormatString = "{0:N0}")]
-        [Column(TypeName = "decimal(18,2)")]
+        [Column(TypeName = "decimal")]
         public decimal Amount { get; set; }
 
         [Display(Name = "表示順")]

@@ -1,0 +1,39 @@
+## Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+## Build results
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Bb]in/
+[Oo]bj/
+
+## NuGet
+packages/
+*.nupkg
+**/[Pp]ackages/*
+!**/[Pp]ackages/build/
+
+## App Data
+App_Data/*.mdf
+App_Data/*.ldf
+App_Data/Logs/
+
+## Test Results
+TestResults/
+
+## Hugo (docs-site)
+docs-site/public/
+docs-site/resources/
+docs-site/_vendor/
+.hugo_build.lock
+
+## Misc
+*.log
+[Tt]humbs.db
+.DS_Store

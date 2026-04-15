@@ -4,6 +4,7 @@ using Microsoft.Owin;
 using Microsoft.Owin.Security.Cookies;
 using Owin;
 using LegacyReportApp.DAL;
+using LegacyReportApp.Models;
 
 [assembly: OwinStartup(typeof(LegacyReportApp.Startup))]
 

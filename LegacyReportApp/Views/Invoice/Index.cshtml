@@ -1,8 +1,10 @@
-@model PagedList.IPagedList<LegacyReportApp.Models.Invoice>
+﻿@model PagedList.IPagedList<LegacyReportApp.Models.Invoice>
 @using PagedList.Mvc
 @{
     ViewBag.Title = "請求書一覧";
     var search = ViewBag.Search as LegacyReportApp.ViewModels.SearchViewModel ?? new LegacyReportApp.ViewModels.SearchViewModel();
+    var dateFromStr = search.DateFrom?.ToString("yyyy-MM-dd") ?? "";
+    var dateToStr = search.DateTo?.ToString("yyyy-MM-dd") ?? "";
 }
 
 <h2><span class="glyphicon glyphicon-list-alt"></span> 請求書一覧</h2>
@@ -19,11 +21,11 @@
                 @Html.DropDownList("Status", ViewBag.Statuses as SelectList, "-- ステータス --", new { @class = "form-control" })
             </div>
             <div class="form-group">
-                <input type="date" name="DateFrom" value="@(search.DateFrom?.ToString("yyyy-MM-dd"))" class="form-control" />
+                <input type="date" name="DateFrom" value="@dateFromStr" class="form-control" />
             </div>
             <span>～</span>
             <div class="form-group">
-                <input type="date" name="DateTo" value="@(search.DateTo?.ToString("yyyy-MM-dd"))" class="form-control" />
+                <input type="date" name="DateTo" value="@dateToStr" class="form-control" />
             </div>
             <button type="submit" class="btn btn-default"><span class="glyphicon glyphicon-search"></span> 検索</button>
             @Html.ActionLink("クリア", "Index", null, new { @class = "btn btn-link" })
@@ -52,7 +54,7 @@
         {
             <tr class="@(item.Status == "Overdue" ? "danger" : "")">
                 <td>@Html.ActionLink(item.InvoiceNumber, "Details", new { id = item.Id })</td>
-                <td>@item.Customer?.CompanyName</td>
+                <td>@(item.Customer?.CompanyName)</td>
                 <td>@item.Subject</td>
                 <td>@item.IssueDate.ToString("yyyy/MM/dd")</td>
                 <td>@item.DueDate.ToString("yyyy/MM/dd")</td>
@@ -68,5 +70,5 @@
 </table>
 
 <div class="text-center">
-    @Html.PagedListPager(Model, page => Url.Action("Index", new { page, Keyword = search.Keyword, Status = search.Status, DateFrom = search.DateFrom?.ToString("yyyy-MM-dd"), DateTo = search.DateTo?.ToString("yyyy-MM-dd") }))
+    @Html.PagedListPager(Model, page => Url.Action("Index", new { page, Keyword = search.Keyword, Status = search.Status, DateFrom = dateFromStr, DateTo = dateToStr }))
 </div>

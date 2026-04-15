@@ -1,6 +1,7 @@
-@model LegacyReportApp.Models.Estimate
+﻿@model LegacyReportApp.Models.Estimate
 @{
     ViewBag.Title = "見積書詳細";
+    var customerCompanyName = Model.Customer != null ? Model.Customer.CompanyName : string.Empty;
 }
 
 <h2><span class="glyphicon glyphicon-file"></span> 見積書詳細</h2>
@@ -19,7 +20,7 @@
             <div class="col-md-6">
                 <dl class="dl-horizontal">
                     <dt>見積番号</dt><dd>@Model.EstimateNumber</dd>
-                    <dt>顧客</dt><dd>@Model.Customer?.CompanyName</dd>
+                    <dt>顧客</dt><dd>@customerCompanyName</dd>
                     <dt>件名</dt><dd>@Model.Subject</dd>
                     <dt>発行日</dt><dd>@Model.IssueDate.ToString("yyyy/MM/dd")</dd>
                     <dt>有効期限</dt><dd>@Model.ExpiryDate.ToString("yyyy/MM/dd")</dd>
@@ -90,33 +91,10 @@
 
 <div class="row">
     <div class="col-md-6">
-        @Html.ActionLink("印刷プレビュー", "Print", new { id = Model.Id }, new { @class = "btn btn-info", target = "_blank" })
-        @Html.ActionLink("一覧に戻る", "Index", null, new { @class = "btn btn-default" })
+        <a class="btn btn-info" href="@Url.Action("Print", new { id = Model.Id })" target="_blank">印刷プレビュー</a>
+        <a class="btn btn-default" href="@Url.Action("Index")">一覧に戻る</a>
     </div>
     <div class="col-md-6 text-right">
-        @if (Model.Status == EstimateStatus.Draft)
-        {
-            using (Html.BeginForm("UpdateStatus", "Estimate", new { id = Model.Id, status = EstimateStatus.Issued }, FormMethod.Post, new { style = "display:inline" }))
-            {
-                @Html.AntiForgeryToken()
-                <button type="submit" class="btn btn-info">発行する</button>
-            }
-        }
-        @if (Model.Status == EstimateStatus.Issued)
-        {
-            using (Html.BeginForm("UpdateStatus", "Estimate", new { id = Model.Id, status = EstimateStatus.Accepted }, FormMethod.Post, new { style = "display:inline" }))
-            {
-                @Html.AntiForgeryToken()
-                <button type="submit" class="btn btn-success">承認する</button>
-            }
-        }
-        @if (Model.Status == EstimateStatus.Accepted)
-        {
-            using (Html.BeginForm("CreateFromEstimate", "Invoice", new { estimateId = Model.Id }, FormMethod.Post, new { style = "display:inline" }))
-            {
-                @Html.AntiForgeryToken()
-                <button type="submit" class="btn btn-warning" onclick="return confirm('この見積書から請求書を作成しますか？')">請求書を作成</button>
-            }
-        }
+        @Html.Raw(ViewBag.AdminActionsHtml as string)
     </div>
 </div>

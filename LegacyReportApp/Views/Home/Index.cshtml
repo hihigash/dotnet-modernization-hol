@@ -1,4 +1,4 @@
-@model LegacyReportApp.ViewModels.DashboardViewModel
+﻿@model LegacyReportApp.ViewModels.DashboardViewModel
 @{
     ViewBag.Title = "ダッシュボード";
 }
@@ -89,7 +89,7 @@
                         {
                             <tr>
                                 <td>@Html.ActionLink(est.EstimateNumber, "Details", "Estimate", new { id = est.Id }, null)</td>
-                                <td>@est.Customer?.CompanyName</td>
+                                <td>@(est.Customer?.CompanyName)</td>
                                 <td class="text-right">@AppHelper.FormatCurrency(est.TotalAmount)</td>
                                 <td>@EstimateStatus.ToJapanese(est.Status)</td>
                             </tr>
@@ -120,7 +120,7 @@
                         {
                             <tr>
                                 <td>@Html.ActionLink(inv.InvoiceNumber, "Details", "Invoice", new { id = inv.Id }, null)</td>
-                                <td>@inv.Customer?.CompanyName</td>
+                                <td>@(inv.Customer?.CompanyName)</td>
                                 <td class="text-right">@AppHelper.FormatCurrency(inv.TotalAmount)</td>
                                 <td>@InvoiceStatus.ToJapanese(inv.Status)</td>
                             </tr>

@@ -71,7 +71,7 @@ namespace LegacyReportApp.BLL
         {
             var existing = _repository.GetById(product.Id);
             if (existing == null)
-                throw new InvalidOperationException("指定された商品が見つかりません。");
+                throw new UserVisibleException("指定された商品が見つかりません。");
 
             existing.ProductCode = product.ProductCode;
             existing.ProductName = product.ProductName;
@@ -91,7 +91,7 @@ namespace LegacyReportApp.BLL
         {
             var product = _repository.GetById(id);
             if (product == null)
-                throw new InvalidOperationException("指定された商品が見つかりません。");
+                throw new UserVisibleException("指定された商品が見つかりません。");
 
             product.IsActive = false;
             product.UpdatedAt = DateTime.Now;

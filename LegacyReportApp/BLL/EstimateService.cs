@@ -112,7 +112,7 @@ namespace LegacyReportApp.BLL
         {
             var estimate = _repository.GetById(id);
             if (estimate == null)
-                throw new InvalidOperationException("指定された見積書が見つかりません。");
+                throw new UserVisibleException("指定された見積書が見つかりません。");
 
             estimate.Status = status;
             estimate.UpdatedAt = DateTime.Now;

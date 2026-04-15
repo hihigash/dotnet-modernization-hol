@@ -31,14 +31,14 @@ namespace LegacyReportApp.Models
         [Range(0, 99999999, ErrorMessage = "単価は0～99,999,999の範囲で入力してください。")]
         [Display(Name = "単価")]
         [DisplayFormat(DataFormatString = "{0:N0}")]
-        [Column(TypeName = "decimal(18,2)")]
+        [Column(TypeName = "decimal")]
         public decimal UnitPrice { get; set; }
 
         [Required(ErrorMessage = "税率は必須です。")]
         [Range(0, 1, ErrorMessage = "税率は0～1の範囲で入力してください。")]
         [Display(Name = "税率")]
         [DisplayFormat(DataFormatString = "{0:P0}")]
-        [Column(TypeName = "decimal(5,2)")]
+        [Column(TypeName = "decimal")]
         public decimal TaxRate { get; set; }
 
         [StringLength(50, ErrorMessage = "カテゴリは50文字以内で入力してください。")]

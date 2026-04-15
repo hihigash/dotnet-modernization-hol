@@ -1,137 +1,73 @@
-# LegacyReportApp - .NET Migration Demo
+# LegacyReportApp — .NET Modernization ハンズオン
+
+GitHub Copilot を活用して .NET Framework アプリを .NET へ移行するハンズオン教材です。  
+ASP.NET MVC 5 で構築された帳票管理システム (見積書・請求書) を題材に、20 個のレガシーパターンを含むリアルな移行を体験します。
 
 ## 概要
 
-GitHub Copilot の **Upgrade Agent（modernize-dotnet）** を使用した .NET マイグレーション体験用のデモアプリケーションです。
-
-.NET Framework 4.7.2 向けの **ASP.NET MVC 5** で構築されたレガシーな帳票管理システム（見積書・請求書）を提供します。このアプリケーションを Copilot Upgrade Agent で **.NET 8+** にアップグレードする練習ができます。
-
-## 機能
-
-| 機能 | 説明 |
+| 項目 | 内容 |
 |------|------|
-| **ダッシュボード** | 帳票件数サマリー、最近の見積書・請求書一覧 |
-| **顧客管理** | 顧客マスタの登録・編集・参照・一覧・検索 |
-| **商品管理** | 商品マスタの登録・編集・参照・一覧・検索 |
-| **見積書管理** | 見積書の作成・参照・一覧・検索・印刷プレビュー |
-| **請求書管理** | 見積書→請求書変換・参照・一覧・検索・印刷プレビュー |
-| **認証** | ログイン・ログアウト・ユーザー登録（ASP.NET Identity） |
+| フレームワーク | ASP.NET MVC 5.2.7 / .NET Framework 4.7.2 |
+| ORM | Entity Framework 6.4.4 (SQL Server LocalDB) |
+| 認証 | ASP.NET Identity 2 + OWIN Cookie 認証 |
+| フロントエンド | Bootstrap 3.4.1 / jQuery 3.3.1 / Razor |
+| テスト | MSTest 2.2.10 / Moq 4.18.4 |
+| ドキュメント | Hugo (Hextra テーマ) |
 
-## 技術スタック
+## 前提条件
 
-| カテゴリ | 技術 | バージョン |
-|---------|------|-----------|
-| Framework | .NET Framework | 4.7.2 |
-| Web Framework | ASP.NET MVC | 5.2.7 |
-| ORM | Entity Framework | 6.4.4 |
-| Database | SQL Server LocalDB | - |
-| 認証 | ASP.NET Identity + OWIN | 2.2.3 |
-| ログ | log4net | 2.0.12 |
-| CSS | Bootstrap | 3.4.1 |
-| JavaScript | jQuery | 3.3.1 |
-| ページング | PagedList.Mvc | 4.5.0 |
+- **Visual Studio 2022** (ASP.NET MVC ワークロード)
+- **SQL Server LocalDB**
+- **Hugo** v0.146.0 以降 (ドキュメントサイトを利用する場合)
+- **GitHub Copilot** (ハンズオン実施時)
 
 ## セットアップ
 
-### 前提条件
+```bash
+# リポジトリのクローン
+git clone <repository-url>
 
-- Visual Studio 2019 以上
-- .NET Framework 4.7.2 Developer Pack
-- SQL Server LocalDB
+# NuGet パッケージの復元
+nuget restore LegacyReportApp.sln
 
-### 手順
-
-1. ソリューションを Visual Studio で開く
-2. NuGet パッケージの復元（自動）
-3. F5 で実行（LocalDB にデータベースが自動作成されます）
-
-### デモ用アカウント
-
-| ユーザー | メールアドレス | パスワード |
-|---------|---------------|-----------|
-| 管理者 | admin@example.com | Admin@123 |
-| 一般 | user@example.com | User@123 |
-
-## アーキテクチャ
-
-```
-┌─────────────────────────────────────────────┐
-│  Presentation Layer (ASP.NET MVC 5)         │
-│  - Controllers, Razor Views, ViewModels     │
-│  - jQuery + Bootstrap 3                     │
-├─────────────────────────────────────────────┤
-│  Business Logic Layer (BLL)                 │
-│  - Service classes                          │
-│  - Static Helpers (HttpContext.Current)      │
-│  - ServiceLocator (Anti-pattern)            │
-├─────────────────────────────────────────────┤
-│  Data Access Layer (DAL)                    │
-│  - Entity Framework 6 (Code First)          │
-│  - Repository Pattern                       │
-│  - SQL Server LocalDB                       │
-└─────────────────────────────────────────────┘
+# Visual Studio でソリューションを開いてビルド・実行
+# データベースは初回起動時に自動作成されます (LocalDB)
 ```
 
-## Upgrade Agent が変換するレガシーパターン
+## テストの実行
 
-本アプリには以下の **20 のレガシーパターン** が意図的に含まれています：
+Visual Studio のテストエクスプローラー、または CLI で実行します。
 
-| # | レガシーパターン | 移行先 |
-|---|-----------------|--------|
-| 1 | Non-SDK style .csproj | SDK-style .csproj |
-| 2 | packages.config | PackageReference |
-| 3 | Global.asax (Application_Start) | Program.cs / Startup.cs |
-| 4 | Web.config (接続文字列・AppSettings) | appsettings.json |
-| 5 | Web.config Transforms | 環境別設定 |
-| 6 | RouteConfig.cs | Endpoint Routing |
-| 7 | BundleConfig.cs | Modern bundling |
-| 8 | FilterConfig.cs | Middleware / Filters |
-| 9 | Entity Framework 6 | Entity Framework Core |
-| 10 | System.Web 依存 | ASP.NET Core APIs |
-| 11 | HttpContext.Current | IHttpContextAccessor (DI) |
-| 12 | ConfigurationManager | IConfiguration (DI) |
-| 13 | OWIN/Katana 認証 | ASP.NET Core Identity |
-| 14 | FormsAuthentication (Web.config) | Cookie Authentication Middleware |
-| 15 | InProc Session State | Modern Session/Cache |
-| 16 | Custom HttpModule | Middleware |
-| 17 | Service Locator Pattern | Built-in DI |
-| 18 | Static Helper + HttpContext.Current | DI ベースのサービス |
-| 19 | Razor @Html.* Helpers | Tag Helpers |
-| 20 | log4net | Microsoft.Extensions.Logging |
+```bash
+vstest.console.exe LegacyReportApp.Tests\bin\Debug\LegacyReportApp.Tests.dll
+```
 
 ## プロジェクト構成
 
 ```
-LegacyReportApp/
-├── App_Start/           # ルーティング、バンドル、フィルター設定
-├── BLL/                 # ビジネスロジック層（サービス、ServiceLocator）
-├── Controllers/         # MVC コントローラー
-├── Content/             # CSS
-├── DAL/                 # データアクセス層（DbContext、リポジトリ）
-├── Helpers/             # 静的ヘルパー（HttpContext.Current 使用）
-├── Models/              # Entity モデル
-├── Modules/             # カスタム HttpModule
-├── Properties/          # AssemblyInfo
-├── Scripts/             # JavaScript
-├── ViewModels/          # ビューモデル
-├── Views/               # Razor ビュー
-├── Global.asax          # アプリケーションエントリポイント
-├── Startup.cs           # OWIN Startup
-├── Web.config           # 設定ファイル
-└── packages.config      # NuGet パッケージ一覧
-
-LegacyReportApp.Tests/
-└── Controllers/         # 単体テスト（MSTest）
+LegacyReportApp.sln
+├── LegacyReportApp/           # メインの Web アプリケーション
+│   ├── Controllers/           #   MVC コントローラー (6 ファイル)
+│   ├── Models/                #   エンティティモデル (7 ファイル)
+│   ├── Views/                 #   Razor ビュー
+│   ├── ViewModels/            #   ビューモデル (6 ファイル)
+│   ├── DAL/                   #   データアクセス層 — リポジトリパターン (8 ファイル)
+│   ├── BLL/                   #   ビジネスロジック層 — サービス + インターフェース (8 ファイル)
+│   ├── Helpers/               #   ユーティリティ・カスタム属性 (6 ファイル)
+│   ├── Modules/               #   HTTP モジュール (RequestLoggingModule)
+│   ├── App_Start/             #   MVC 構成 (Bundle / Filter / Identity / Route)
+│   ├── App_Data/              #   LocalDB ファイル・ログ
+│   └── Content / Scripts / fonts/  # 静的アセット
+├── LegacyReportApp.Tests/     # 単体テストプロジェクト (MSTest + Moq)
+│   ├── Controllers/           #   HomeControllerTest
+│   ├── Helpers/               #   AdminAuthorizeAttributeTest, AppHelperTest
+│   └── Views/                 #   RazorViewSafetyTest
+└── docs-site/                 # ハンズオンドキュメント (Hugo)
+    └── content/docs/
+        ├── 01-purpose/        #   目的と概要
+        ├── 02-assessment/     #   現状分析
+        ├── 03-copilot-workflow/ # Assessment → Planning → Execution
+        ├── 04-common-topics/  #   共通移行論点
+        ├── 05-mvc-case-study/ #   ASP.NET MVC ケーススタディ
+        └── 06-post-migration/ #   移行後の検証
 ```
-
-## マイグレーション手順（参考）
-
-1. GitHub Copilot の Upgrade Agent（modernize-dotnet）を起動
-2. ターゲットフレームワーク（.NET 8 等）を指定
-3. Upgrade Agent が上記レガシーパターンを自動検出・変換
-4. 変換結果を確認し、必要に応じて手動調整
-5. ビルド・テスト実行で動作確認
-
-## ライセンス
-
-デモ・教育目的専用

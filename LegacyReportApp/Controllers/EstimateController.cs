@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.Web.Mvc;
 using LegacyReportApp.BLL;
@@ -44,6 +44,7 @@ namespace LegacyReportApp.Controllers
             }
 
             ViewBag.CompanyName = ConfigHelper.GetCompanyName();
+            ViewBag.AdminActionsHtml = AppHelper.RenderEstimateAdminActions(estimate, Url).ToHtmlString();
             return View(estimate);
         }
 
@@ -81,7 +82,7 @@ namespace LegacyReportApp.Controllers
             catch (Exception ex)
             {
                 Logger.Error("見積書の作成でエラーが発生しました。", ex);
-                ModelState.AddModelError("", "見積書の作成に失敗しました。" + ex.Message);
+                ModelState.AddModelError("", AppHelper.GetUserFriendlyErrorMessage(ex, "見積書の作成に失敗しました。しばらくしてから再試行してください。"));
                 ViewBag.Customers = new SelectList(GetCustomerService().GetActiveCustomers(), "Id", "CompanyName", model.CustomerId);
                 ViewBag.Products = new SelectList(GetProductService().GetActiveProducts(), "Id", "ProductName");
                 ViewBag.DefaultTaxRate = ConfigHelper.GetDefaultTaxRate();
@@ -106,6 +107,7 @@ namespace LegacyReportApp.Controllers
         }
 
         // POST: Estimate/UpdateStatus
+        [AdminAuthorize]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult UpdateStatus(int id, string status)

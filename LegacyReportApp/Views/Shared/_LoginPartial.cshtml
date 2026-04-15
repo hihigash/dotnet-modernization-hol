@@ -1,4 +1,4 @@
-@using Microsoft.AspNet.Identity
+﻿@using Microsoft.AspNet.Identity
 @if (Request.IsAuthenticated)
 {
     using (Html.BeginForm("Logout", "Account", FormMethod.Post, new { id = "logoutForm", @class = "navbar-right" }))
@@ -9,6 +9,10 @@
                 <a href="javascript:void(0)">
                     <span class="glyphicon glyphicon-user"></span>
                     @(AppHelper.GetCurrentUserDisplayName())
+                    @if (AppHelper.IsCurrentUserAdmin())
+                    {
+                        <span class="label label-warning" style="margin-left:4px;">管理者</span>
+                    }
                 </a>
             </li>
             <li><a href="javascript:document.getElementById('logoutForm').submit()">ログアウト</a></li>

@@ -66,7 +66,7 @@ namespace LegacyReportApp.BLL
         {
             var existing = _repository.GetById(customer.Id);
             if (existing == null)
-                throw new InvalidOperationException("指定された顧客が見つかりません。");
+                throw new UserVisibleException("指定された顧客が見つかりません。");
 
             existing.CustomerCode = customer.CustomerCode;
             existing.CompanyName = customer.CompanyName;
@@ -88,7 +88,7 @@ namespace LegacyReportApp.BLL
         {
             var customer = _repository.GetById(id);
             if (customer == null)
-                throw new InvalidOperationException("指定された顧客が見つかりません。");
+                throw new UserVisibleException("指定された顧客が見つかりません。");
 
             // 論理削除
             customer.IsActive = false;

@@ -10,6 +10,7 @@ using PagedList;
 
 namespace LegacyReportApp.Controllers
 {
+    [AdminAuthorize]
     public class CustomerController : Controller
     {
         private static readonly ILog Logger = LogManager.GetLogger(typeof(CustomerController));
@@ -90,7 +91,7 @@ namespace LegacyReportApp.Controllers
             catch (Exception ex)
             {
                 Logger.Error("顧客の作成でエラーが発生しました。", ex);
-                ModelState.AddModelError("", "顧客の登録に失敗しました。" + ex.Message);
+                ModelState.AddModelError("", AppHelper.GetUserFriendlyErrorMessage(ex, "顧客の登録に失敗しました。しばらくしてから再試行してください。"));
                 return View(model);
             }
         }
@@ -163,7 +164,7 @@ namespace LegacyReportApp.Controllers
             catch (Exception ex)
             {
                 Logger.Error("顧客の更新でエラーが発生しました。", ex);
-                ModelState.AddModelError("", "顧客の更新に失敗しました。" + ex.Message);
+                ModelState.AddModelError("", AppHelper.GetUserFriendlyErrorMessage(ex, "顧客の更新に失敗しました。しばらくしてから再試行してください。"));
                 return View(model);
             }
         }

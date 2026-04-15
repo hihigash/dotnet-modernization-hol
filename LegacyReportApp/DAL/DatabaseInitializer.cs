@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Data.Entity;
+using LegacyReportApp.Helpers;
 using LegacyReportApp.Models;
 using Microsoft.AspNet.Identity;
 using Microsoft.AspNet.Identity.EntityFramework;
@@ -25,10 +26,10 @@ namespace LegacyReportApp.DAL
             var roleManager = new RoleManager<IdentityRole>(new RoleStore<IdentityRole>(context));
 
             // ロール作成
-            if (!roleManager.RoleExists("Admin"))
-                roleManager.Create(new IdentityRole("Admin"));
-            if (!roleManager.RoleExists("User"))
-                roleManager.Create(new IdentityRole("User"));
+            if (!roleManager.RoleExists(RoleNames.Admin))
+                roleManager.Create(new IdentityRole(RoleNames.Admin));
+            if (!roleManager.RoleExists(RoleNames.User))
+                roleManager.Create(new IdentityRole(RoleNames.User));
 
             // 管理者ユーザー
             var admin = new ApplicationUser
@@ -40,7 +41,7 @@ namespace LegacyReportApp.DAL
                 EmailConfirmed = true
             };
             userManager.Create(admin, "Admin@123");
-            userManager.AddToRole(admin.Id, "Admin");
+            userManager.AddToRole(admin.Id, RoleNames.Admin);
 
             // 一般ユーザー
             var user = new ApplicationUser
@@ -52,7 +53,7 @@ namespace LegacyReportApp.DAL
                 EmailConfirmed = true
             };
             userManager.Create(user, "User@123");
-            userManager.AddToRole(user.Id, "User");
+            userManager.AddToRole(user.Id, RoleNames.User);
         }
 
         private void SeedCustomers(AppDbContext context)

@@ -7,6 +7,10 @@ namespace LegacyReportApp.DAL
 {
     public class AppDbContext : IdentityDbContext<ApplicationUser>
     {
+        // EntityFramework.SqlServer プロバイダーを確実にロードするために必要
+        private static readonly System.Data.Entity.SqlServer.SqlProviderServices _sqlInstance =
+            System.Data.Entity.SqlServer.SqlProviderServices.Instance;
+
         public AppDbContext() : base("AppDbContext", throwIfV1Schema: false)
         {
             Configuration.LazyLoadingEnabled = true;

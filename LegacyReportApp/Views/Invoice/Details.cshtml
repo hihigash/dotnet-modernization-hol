@@ -1,6 +1,8 @@
-@model LegacyReportApp.Models.Invoice
+﻿@model LegacyReportApp.Models.Invoice
 @{
     ViewBag.Title = "請求書詳細";
+    var customerCompanyName = Model.Customer != null ? Model.Customer.CompanyName : string.Empty;
+    var estimateLinkText = Model.Estimate != null ? Model.Estimate.EstimateNumber : "見積書";
 }
 
 <h2><span class="glyphicon glyphicon-list-alt"></span> 請求書詳細</h2>
@@ -19,13 +21,13 @@
             <div class="col-md-6">
                 <dl class="dl-horizontal">
                     <dt>請求番号</dt><dd>@Model.InvoiceNumber</dd>
-                    <dt>顧客</dt><dd>@Model.Customer?.CompanyName</dd>
+                    <dt>顧客</dt><dd>@customerCompanyName</dd>
                     <dt>件名</dt><dd>@Model.Subject</dd>
                     <dt>発行日</dt><dd>@Model.IssueDate.ToString("yyyy/MM/dd")</dd>
                     <dt>支払期限</dt><dd>@Model.DueDate.ToString("yyyy/MM/dd")</dd>
                     @if (Model.EstimateId.HasValue)
                     {
-                        <dt>元見積書</dt><dd>@Html.ActionLink(Model.Estimate?.EstimateNumber ?? "見積書", "Details", "Estimate", new { id = Model.EstimateId }, null)</dd>
+                        <dt>元見積書</dt><dd>@Html.ActionLink(estimateLinkText, "Details", "Estimate", new { id = Model.EstimateId }, null)</dd>
                     }
                 </dl>
             </div>
@@ -94,25 +96,10 @@
 
 <div class="row">
     <div class="col-md-6">
-        @Html.ActionLink("印刷プレビュー", "Print", new { id = Model.Id }, new { @class = "btn btn-info", target = "_blank" })
-        @Html.ActionLink("一覧に戻る", "Index", null, new { @class = "btn btn-default" })
+        <a class="btn btn-info" href="@Url.Action("Print", new { id = Model.Id })" target="_blank">印刷プレビュー</a>
+        <a class="btn btn-default" href="@Url.Action("Index")">一覧に戻る</a>
     </div>
     <div class="col-md-6 text-right">
-        @if (Model.Status == InvoiceStatus.Draft)
-        {
-            using (Html.BeginForm("UpdateStatus", "Invoice", new { id = Model.Id, status = InvoiceStatus.Issued }, FormMethod.Post, new { style = "display:inline" }))
-            {
-                @Html.AntiForgeryToken()
-                <button type="submit" class="btn btn-info">発行する</button>
-            }
-        }
-        @if (Model.Status == InvoiceStatus.Issued)
-        {
-            using (Html.BeginForm("UpdateStatus", "Invoice", new { id = Model.Id, status = InvoiceStatus.Paid }, FormMethod.Post, new { style = "display:inline" }))
-            {
-                @Html.AntiForgeryToken()
-                <button type="submit" class="btn btn-success">入金済にする</button>
-            }
-        }
+        @Html.Raw(ViewBag.AdminActionsHtml as string)
     </div>
 </div>
